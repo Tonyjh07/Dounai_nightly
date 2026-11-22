@@ -9,12 +9,12 @@
       "version": "2026.11.20"
     },
     "dounai/moodvoice": {
-      "sha": "53529ed8d15fb03c846e4d5d9987c05b7368d7d9",
-      "version": "2026.11.20"
+      "sha": "48bbd7b6c8bdb996c137467bf94b70fc5406979c",
+      "version": "2026.11.22"
     },
     "dounai/dounai-ui": {
-      "sha": "5af11b4349b977622071100ae55ae031ffcbf9b9",
-      "version": "2026.11.20"
+      "sha": "ebc37cebb23a1c38dee50ab6ce5836b5545357b0",
+      "version": "2026.11.22"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "expires": "2026-11-21T05:18:52Z",
-  "generated_at": "2026-11-20T05:18:52Z",
+  "expires": "2026-11-23T21:44:13Z",
+  "generated_at": "2026-11-22T21:44:13Z",
   "modules": [
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
@@ -26,7 +26,7 @@
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-11-21T05:18:52Z",
+      "expires": "2026-11-23T21:44:13Z",
       "min_launcher": null,
       "min_version": null,
       "module_id": "dounai/dounai-ui",
@@ -34,21 +34,21 @@
       "publisher_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
       "revoked": [],
       "role": "shell",
-      "sha256": "sha256:da10641d7a53013304ed2736ee29a2c8fc881246b960088fe7ef8d1f9eb94ba5",
+      "sha256": "sha256:a9d7b2514c3034f342a4bad1b6c0bffa5dd974c99694ab3d6de6df140d3762de",
       "signature_required": true,
-      "size": 3430330,
+      "size": 3431432,
       "sources": [
         {
           "source_id": "nightly-gh",
-          "url": "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main/packages/dounai-shell-2026.11.20.zip"
+          "url": "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main/packages/dounai-shell-2026.11.22.zip"
         }
       ],
       "variant": "nightly",
-      "version": "2026.11.20"
+      "version": "2026.11.22"
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-11-21T05:18:52Z",
+      "expires": "2026-11-23T21:44:13Z",
       "min_launcher": null,
       "min_version": null,
       "module_id": "dounai/moodvoice",
@@ -56,17 +56,17 @@
       "publisher_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
       "revoked": [],
       "role": "output",
-      "sha256": "sha256:e35bfac4c7cd452eb15f3fce1ec27c08a1f093fb544fa5865f305864756beae6",
+      "sha256": "sha256:09ac881af33c86ee6177cab0be455c8f0398f5539c78ed19e1a2eb097ee48892",
       "signature_required": true,
-      "size": 336637,
+      "size": 354188,
       "sources": [
         {
           "source_id": "nightly-gh",
-          "url": "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main/packages/moodvoice-2026.11.20.zip"
+          "url": "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main/packages/moodvoice-2026.11.22.zip"
         }
       ],
       "variant": "nightly",
-      "version": "2026.11.20"
+      "version": "2026.11.22"
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
@@ -93,13 +93,13 @@
   ],
   "revoked": [],
   "schema_version": 2,
-  "sequence": 1,
+  "sequence": 2,
   "signature": {
     "algo": "Ed25519",
     "key_id": "K4",
-    "signed_at": "2026-11-20T05:23:14Z",
+    "signed_at": "2026-11-22T21:49:43Z",
     "signer_fp": "sha256:c1ba74e21a86c0de0d093c8966c8b43cb59a84483b0ee28e2d720ede8acf5253",
-    "value": "6+uaXeVLjxjMOUHWJZqyhg7tgXgvx3p9Tf1pdvnTKLxdfTWy9FkKPaSiwrCTjw7SsHw0yzhAWrtuYGV4A7tpCw=="
+    "value": "Z99SMChHi0CEjMH8R6npuFguRnDpUuJXxstKJq5GWcZ4JYWu00EVPQEZABR1x3vsJL/yKCOogwyKd2gLqY/5Bw=="
   },
   "sources": [
     {
