@@ -17,9 +17,9 @@ nightly 仓同时承担产物托管与编排中心。产物走 `raw.githubuserco
 
 版本号用点分日期 `YYYY.M.D`，例如 `2026.11.20`。
 
-这个形状满足启动器既有的 SemVer 三段校验，无需改 `module-v2.schema.json`、`catalog-v2.schema.json` 或 `semver_cmp`。三个段都是十进制整数且不带前导零；`semver_cmp` 按数值比较，日期递增就是版本递增。变体由 `variant` 单独声明，固定为 `nightly`。
+这个形状满足启动器的 SemVer 三段校验与 `semver_cmp`。三个段都是十进制整数且不带前导零；`semver_cmp` 按数值比较，日期递增就是版本递增。变体由 `variant` 单独声明，固定为 `nightly`。`module-v2.schema.json` 的 `files` 规则另放宽 `@`，用于真实 Tauri 图标名，与版本号无关。
 
-约束：同一天只发布一次。版本单调要求新版本严格大于旧版本，同日重复构建得到相同版本号，不会被判为更新。当天已有构建时，流水线跳过发布，不重签 catalog。
+约束：同一天只发布一次。版本单调要求新版本严格大于旧版本，同日重复构建得到相同版本号，不会被判为更新。当天已有构建时，流水线跳过打包；目录距到期不足 12 小时仍会续签，不改包与状态。
 
 ## 3. 密钥与签名
 
@@ -90,10 +90,10 @@ K3 泄露后靠 `expires` 与轮换止损，不靠用户逐次确认。用户一
 1. 读 `modules.json`，得到模块清单。
 2. 逐仓取默认分支最新 commit sha。
 3. 与 `state/last-built.json` 的上次 sha 比对，筛出有更新的模块。
-4. 无模块更新时结束运行，不重签 catalog。
+4. 无模块更新且目录距到期超过 12 小时时结束；否则续签 catalog，不改包与状态。
 5. checkout 有更新的模块仓，按清单模板写 v2 manifest 并覆盖日期版本号；`python` 类现场生成 `uv.lock`，`shell` 类按 `build_steps`（若有）从源码编出单文件 exe，`pack` 用 K3 签名产出 zip。
 6. 把 zip 提交到 `packages/`，更新 `last-built.json` 的对应 sha。
-7. 重签 catalog：`sequence` 加一，`generated_at` 取当前 UTC，`expires` 取 +1 天，逐条重算哈希，用 K4 签名并自验。
+7. 重签 catalog：`sequence` 加一，`generated_at` 取当前 UTC，`expires` 取 +1 天，逐条重算哈希，用 K4 签名并自验。条目不写空值 `min_version` / `min_launcher`，`package_seq` 显式写 1，续签时沿用旧值。
 8. commit 并 push 本仓产物。
 
 增量比对以仓库 commit sha 为准，不以包哈希为准。上游改了文件但没改版本号时，日期版本号仍不变，同日不会二次发布；跨日有提交则版本号随日期递增，不会撞单调校验。

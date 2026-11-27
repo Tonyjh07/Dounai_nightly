@@ -37,6 +37,7 @@ CATALOG_FILE = ROOT / "catalog.json"
 RAW_BASE = "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main"
 CATALOG_URL = f"{RAW_BASE}/catalog.json"
 EXPIRES_DAYS = 1
+REFRESH_AHEAD = timedelta(hours=12)
 
 IGNORE = [
     ".git",
@@ -111,6 +112,29 @@ def stamp(moment: datetime) -> str:
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def catalog_needs_refresh(doc: dict, now: datetime) -> bool:
+    """目录为空、时间非法或距到期不足 12 小时时续签，不重打包。"""
+    raw = doc.get("expires")
+    if not raw:
+        return True
+    try:
+        expiry = datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return True
+    return expiry <= now + REFRESH_AHEAD
+
+
+def normalize_catalog_entry(entry: dict, ctx: dict) -> dict:
+    """把目录条目规范成当前契约：空字段省略，包序列与到期时间显式写入。"""
+    out = dict(entry)
+    for key in ("min_version", "min_launcher"):
+        if out.get(key) is None:
+            out.pop(key, None)
+    out["package_seq"] = int(out.get("package_seq") or 1)
+    out["expires"] = ctx["expires_stamp"]
+    return out
+
+
 def date_version(moment: datetime) -> str:
     """点分日期版本号 YYYY.M.D，恰好是三段 SemVer，按数值比较即日期递增。"""
     return f"{moment.year}.{moment.month}.{moment.day}"
@@ -170,6 +194,7 @@ def build_manifest(spec: dict, version: str) -> dict:
     manifest = dict(spec["manifest"])
     manifest["version"] = version
     manifest["variant"] = "nightly"
+    manifest["package_seq"] = 1
     manifest["files"] = {}
     manifest["signature"] = None
     return manifest
@@ -264,10 +289,11 @@ def build_one(
     size = zip_path.stat().st_size
     digest = sha256_of(zip_path)
     print(f"  包 {zip_name}  {size} 字节  sha256:{digest[:12]}…", flush=True)
-    return {
+    return normalize_catalog_entry({
         "module_id": module_id,
         "variant": "nightly",
         "version": version,
+        "package_seq": 1,
         "role": spec["manifest"]["role"],
         "name": spec["manifest"]["name"],
         "publisher_fp": ctx["k3_fp"],
@@ -276,11 +302,8 @@ def build_one(
         "sources": [{"source_id": ctx["source_id"], "url": f"{RAW_BASE}/packages/{zip_name}"}],
         "signature_required": True,
         "expected_signer_fp": ctx["k3_fp"],
-        "expires": ctx["expires_stamp"],
-        "min_version": None,
-        "min_launcher": None,
         "revoked": [],
-    }
+    }, ctx)
 
 
 def sign_catalog(doc: dict, ctx: dict) -> None:
@@ -363,6 +386,8 @@ def main() -> None:
         "catalog_key_id": manifest["catalog_key_id"],
     }
 
+    old_catalog = load_json(CATALOG_FILE)
+
     now = now_utc()
     version = date_version(now)
     ctx["generated_at"] = stamp(now)
@@ -383,7 +408,14 @@ def main() -> None:
         changed.append((spec, sha))
 
     if not changed:
-        print("没有模块更新，catalog 保持不变。")
+        if catalog_needs_refresh(old_catalog, now):
+            entries = [normalize_catalog_entry(e, ctx) for e in old_catalog.get("modules", [])]
+            entries.sort(key=lambda e: e["module_id"])
+            doc = build_catalog(entries, int(old_catalog.get("sequence", 0)) + 1, ctx)
+            sign_catalog(doc, ctx)
+            print(f"目录续签：sequence={doc['sequence']}，expires={ctx['expires_stamp']}；包未变。")
+        else:
+            print("没有模块更新，catalog 保持不变。")
         return
     print(f"待打包 {len(changed)} 个模块，版本 {version}", flush=True)
     if args.dry_run:
@@ -395,7 +427,6 @@ def main() -> None:
         work = Path(tmp)
         entries: list[dict] = []
         # 未变化的模块也要带进 catalog，否则用户会看到模块列表缺项。
-        old_catalog = load_json(CATALOG_FILE)
         old_entries = {e["module_id"]: e for e in old_catalog.get("modules", [])}
         rebuilt_ids = set()
         for spec, sha in changed:
@@ -406,7 +437,7 @@ def main() -> None:
             built[module_id] = {"sha": sha, "version": version}
         for module_id, entry in old_entries.items():
             if module_id not in rebuilt_ids:
-                entries.append(entry)
+                entries.append(normalize_catalog_entry(entry, ctx))
         entries.sort(key=lambda e: e["module_id"])
 
         old_sequence = int(old_catalog.get("sequence", 0))
