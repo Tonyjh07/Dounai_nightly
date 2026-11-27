@@ -2,19 +2,23 @@
   "modules": {
     "dounai/dounai-input": {
       "sha": "ce3c36baba7da447742d4d8c98b91c9e86a614da",
-      "version": "2026.11.20"
+      "version": "2026.11.27",
+      "template_fp": "05a6944d8a1cef1f256125b51b1b203a899698793dbbabde68f8d1e0313c5ac4"
     },
     "dounai/omninexus": {
       "sha": "ff6bf35c8ce919c1793115b4f9bcc202eb733c43",
-      "version": "2026.11.20"
+      "version": "2026.11.27",
+      "template_fp": "20ffe9975a726a25f9d0392f0a600122227cae07666f5a02a2b2360730a35465"
     },
     "dounai/moodvoice": {
       "sha": "48bbd7b6c8bdb996c137467bf94b70fc5406979c",
-      "version": "2026.11.22"
+      "version": "2026.11.27",
+      "template_fp": "2033f8848c5c1fc55bbdbec7b60b368c65c3d69b54bb1469df1754ee60a9ca9e"
     },
     "dounai/dounai-ui": {
       "sha": "ebc37cebb23a1c38dee50ab6ce5836b5545357b0",
-      "version": "2026.11.22"
+      "version": "2026.11.22",
+      "template_fp": "953e44d567ef07445093615197c115fada72e7c1151232fd2908255bf5e90a9b"
     }
   }
 }

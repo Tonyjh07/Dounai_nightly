@@ -76,8 +76,13 @@ K3 泄露后靠 `expires` 与轮换止损，不靠用户逐次确认。用户一
 | `build_steps` | 定位 | 可选，仅 `shell` 类用；命令数组，按序在 checkout 的源码根执行以产出 exe。Tauri 仓没有预编译产物，须声明前端构建、`tauri build --no-bundle`、部署到模块根三步；未声明时上游仓根须已有 exe |
 | `manifest` | 模板 | 完整 v2 manifest 对象，除 `version`、`variant`、`files`、`signature` 外的全部字段 |
 | `zip_name` | 模板 | 包文件名，须带 `{version}` 占位符 |
+| `dockerfile_template` | 模板 | 可选，指向本仓 `dockerfiles/` 下的 Dockerfile。流水线在打包前把模板写成包根 `Dockerfile`，随包受签；不写则包内不带 Dockerfile |
 
 `manifest.module_id` 直接取自清单，格式 `publisher/name`；`version` 由流水线按当天日期覆盖为 `YYYY.M.D`，`variant` 覆盖为 `nightly`，`files` 与 `signature` 由 `pack` 生成。模板里不写这三个字段，写了也会被覆盖。
+
+容器声明写在 `manifest.container`，形状由启动器 `module-v2.schema.json` 约束。三个 Python 模块声明容器，`dounai-ui` 是 shell 角色，按 schema 不得声明。Dockerfile 模板由 nightly 自持，不从上游仓读取：上游 `MoodVoice` 就没有 Dockerfile，自持模板才能让三个模块一致支持容器引擎。三份模板的内容与现网 p2 包内已验证的 Dockerfile 相同。
+
+带容器声明的条目在 catalog 里写 `min_launcher=0.4.1`，因为引擎切换与容器启动门禁从启动器 0.4.1 起才有；没有容器声明的条目省略该字段。仅有声明不会自动切引擎，用户仍须显式选 docker。
 
 新增模块只加一条记录，不改 workflow 逻辑。清单驱动打包矩阵。`pack` 与 `sign_catalog` 都在 workflow 内 checkout 启动器 main 后 `cargo build --release --bin` 现编译产出，不预编译入库。现编译是硬要求：`sign_catalog` 的 `source_id` 预检读启动器内置常量表，只有含 `nightly-gh` 的最新代码才会放行本源的 catalog。
 
@@ -89,14 +94,14 @@ K3 泄露后靠 `expires` 与轮换止损，不靠用户逐次确认。用户一
 
 1. 读 `modules.json`，得到模块清单。
 2. 逐仓取默认分支最新 commit sha。
-3. 与 `state/last-built.json` 的上次 sha 比对，筛出有更新的模块。
+3. 与 `state/last-built.json` 的上次 sha 与模板指纹比对，筛出上游有更新或模板有变化的模块。模板指纹覆盖清单模板内容与 Dockerfile 模板内容，改一行模板就会重建。
 4. 无模块更新且目录距到期超过 12 小时时结束；否则续签 catalog，不改包与状态。
-5. checkout 有更新的模块仓，按清单模板写 v2 manifest 并覆盖日期版本号；`python` 类现场生成 `uv.lock`，`shell` 类按 `build_steps`（若有）从源码编出单文件 exe，`pack` 用 K3 签名产出 zip。
-6. 把 zip 提交到 `packages/`，更新 `last-built.json` 的对应 sha。
+5. checkout 有更新的模块仓，按清单模板写 v2 manifest 并覆盖日期版本号；`python` 类现场生成 `uv.lock`，把 `dockerfile_template` 写成包根 `Dockerfile`，`shell` 类按 `build_steps`（若有）从源码编出单文件 exe，`pack` 用 K3 签名产出 zip。
+6. 把 zip 提交到 `packages/`，更新 `last-built.json` 的对应 sha、版本与模板指纹。
 7. 重签 catalog：`sequence` 加一，`generated_at` 取当前 UTC，`expires` 取 +1 天，逐条重算哈希，用 K4 签名并自验。条目不写空值 `min_version` / `min_launcher`，`package_seq` 显式写 1，续签时沿用旧值。
 8. commit 并 push 本仓产物。
 
-增量比对以仓库 commit sha 为准，不以包哈希为准。上游改了文件但没改版本号时，日期版本号仍不变，同日不会二次发布；跨日有提交则版本号随日期递增，不会撞单调校验。
+增量比对以仓库 commit sha 加模板指纹为准，不以包哈希为准。上游改了文件但没改版本号时，日期版本号仍不变，同日不会二次发布；跨日有提交或模板变化则版本号随日期递增，不会撞单调校验。首次引入模板指纹时，旧状态没有该字段，按旧清单模板回填，避免未变化的模块被无谓重打。
 
 ## 7. 轮换与撤销
 

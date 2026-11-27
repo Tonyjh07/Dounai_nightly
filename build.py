@@ -135,6 +135,23 @@ def normalize_catalog_entry(entry: dict, ctx: dict) -> dict:
     return out
 
 
+def spec_fingerprint(spec: dict) -> str:
+    """模板指纹：清单模板或 Dockerfile 模板变化时也能触发重打包。
+
+    只取影响包内容的字段，避免 zip_name 这类改名误伤；Dockerfile 模板按内容
+    取哈希，改一行模板就会进下一轮打包。
+    """
+    parts = {
+        "manifest": spec["manifest"],
+        "dockerfile_template": spec.get("dockerfile_template"),
+    }
+    template = spec.get("dockerfile_template")
+    if template:
+        parts["dockerfile_sha256"] = sha256_of(ROOT / template)
+    blob = json.dumps(parts, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
 def date_version(moment: datetime) -> str:
     """点分日期版本号 YYYY.M.D，恰好是三段 SemVer，按数值比较即日期递增。"""
     return f"{moment.year}.{moment.month}.{moment.day}"
@@ -266,6 +283,18 @@ def build_one(
         # 打进 zip（实测 476 MB，其中几乎全是 rlib/dll）。
         scrub(stage)
 
+    # 模板随包受签：写进 stage 后再由 pack 计入 files，避免上游仓没有
+    # Dockerfile 时无法切容器引擎（MoodVoice 上游就没有这个文件）。
+    template = spec.get("dockerfile_template")
+    if template:
+        target = stage / "Dockerfile"
+        shutil.copy2(ROOT / template, target)
+        if not target.is_file():
+            die(f"{module_id} 的 Dockerfile 模板没写进包：{template}")
+        declared = (spec["manifest"].get("container") or {}).get("dockerfile")
+        if declared != "Dockerfile":
+            die(f"{module_id} 的 container.dockerfile 与注入路径不一致：{declared}")
+
     save_json(stage / "manifest.json", build_manifest(spec, version))
     zip_name = spec["zip_name"].replace("{version}", version)
     zip_path = PACKAGES_DIR / zip_name
@@ -302,6 +331,7 @@ def build_one(
         "sources": [{"source_id": ctx["source_id"], "url": f"{RAW_BASE}/packages/{zip_name}"}],
         "signature_required": True,
         "expected_signer_fp": ctx["k3_fp"],
+        "min_launcher": "0.4.1" if "container" in spec["manifest"] else None,
         "revoked": [],
     }, ctx)
 
@@ -393,19 +423,20 @@ def main() -> None:
     ctx["generated_at"] = stamp(now)
     ctx["expires_stamp"] = stamp(now + timedelta(days=EXPIRES_DAYS))
 
-    changed: list[tuple[dict, str]] = []
+    changed: list[tuple[dict, str, str]] = []
     for spec in specs:
         module_id = spec["manifest"]["module_id"]
         sha = upstream_sha(spec["repo"], spec.get("ref", "main"), token)
-        previous = (built.get(module_id) or {}).get("sha")
-        if previous == sha:
+        previous = built.get(module_id) or {}
+        fp = spec_fingerprint(spec)
+        if previous.get("sha") == sha and previous.get("template_fp") == fp:
             print(f"-- {module_id} 无更新（{sha[:12]}），跳过", flush=True)
             continue
         # 同一天已有构建时跳过发布：日期版本号不变，重复构建会被判非更新。
-        if (built.get(module_id) or {}).get("version") == version:
+        if previous.get("version") == version:
             print(f"-- {module_id} 当天已构建（{version}），跳过", flush=True)
             continue
-        changed.append((spec, sha))
+        changed.append((spec, sha, fp))
 
     if not changed:
         if catalog_needs_refresh(old_catalog, now):
@@ -419,7 +450,7 @@ def main() -> None:
         return
     print(f"待打包 {len(changed)} 个模块，版本 {version}", flush=True)
     if args.dry_run:
-        for spec, sha in changed:
+        for spec, sha, _fp in changed:
             print(f"  {spec['manifest']['module_id']}  {sha}")
         return
 
@@ -429,12 +460,12 @@ def main() -> None:
         # 未变化的模块也要带进 catalog，否则用户会看到模块列表缺项。
         old_entries = {e["module_id"]: e for e in old_catalog.get("modules", [])}
         rebuilt_ids = set()
-        for spec, sha in changed:
+        for spec, sha, fp in changed:
             module_id = spec["manifest"]["module_id"]
             rebuilt_ids.add(module_id)
             entry = build_one(spec, version, sha, ctx, work)
             entries.append(entry)
-            built[module_id] = {"sha": sha, "version": version}
+            built[module_id] = {"sha": sha, "version": version, "template_fp": fp}
         for module_id, entry in old_entries.items():
             if module_id not in rebuilt_ids:
                 entries.append(normalize_catalog_entry(entry, ctx))
