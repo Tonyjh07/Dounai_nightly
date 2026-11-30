@@ -70,8 +70,7 @@ K3 泄露后靠 `expires` 与轮换止损，不靠用户逐次确认。用户一
 
 | 字段 | 组 | 含义 |
 |---|---|---|
-| `repo` | 定位 | 上游仓库，格式 `owner/repo` |
-| `ref` | 定位 | checkout 的分支或 tag，默认 `main` |
+| `repo` | 定位 | 上游仓库，格式 `owner/repo`；取该仓所有分支中提交时间最新的 commit |
 | `kind` | 定位 | `python` 或 `shell`；`python` 类现场生成 `uv.lock`，`shell` 类须有单文件 exe |
 | `build_steps` | 定位 | 可选，仅 `shell` 类用；命令数组，按序在 checkout 的源码根执行以产出 exe。Tauri 仓没有预编译产物，须声明前端构建、`tauri build --no-bundle`、部署到模块根三步；未声明时上游仓根须已有 exe |
 | `manifest` | 模板 | 完整 v2 manifest 对象，除 `version`、`variant`、`files`、`signature` 外的全部字段 |
@@ -93,7 +92,7 @@ K3 泄露后靠 `expires` 与轮换止损，不靠用户逐次确认。用户一
 每次运行按以下顺序：
 
 1. 读 `modules.json`，得到模块清单。
-2. 逐仓取默认分支最新 commit sha。
+2. 逐仓取所有分支中提交时间最新的 commit sha；分支列表不含提交时间，逐分支查 commit 详情后按 committer 时间取最大，同时间按 sha 字典序裁决。源码按精确 sha 浅拉取，不受分支名与竞态影响。
 3. 与 `state/last-built.json` 的上次 sha 与模板指纹比对，筛出上游有更新或模板有变化的模块。模板指纹覆盖清单模板内容与 Dockerfile 模板内容，改一行模板就会重建。
 4. 无模块更新且目录距到期超过 12 小时时结束；否则续签 catalog，不改包与状态。
 5. checkout 有更新的模块仓，按清单模板写 v2 manifest 并覆盖日期版本号；`python` 类现场生成 `uv.lock`，把 `dockerfile_template` 写成包根 `Dockerfile`，`shell` 类按 `build_steps`（若有）从源码编出单文件 exe，`pack` 用 K3 签名产出 zip。

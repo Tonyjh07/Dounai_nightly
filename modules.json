@@ -6,7 +6,6 @@
   "modules": [
     {
       "repo": "zhipianxiaokonglong/Dounai_input",
-      "ref": "main",
       "kind": "python",
       "zip_name": "dounai-input-{version}.zip",
       "dockerfile_template": "dockerfiles/dounai-input.Dockerfile",
@@ -68,7 +67,6 @@
     },
     {
       "repo": "zhipianxiaokonglong/OmniNexus",
-      "ref": "main",
       "kind": "python",
       "zip_name": "omninexus-{version}.zip",
       "dockerfile_template": "dockerfiles/omninexus.Dockerfile",
@@ -130,7 +128,6 @@
     },
     {
       "repo": "zhipianxiaokonglong/MoodVoice",
-      "ref": "main",
       "kind": "python",
       "zip_name": "moodvoice-{version}.zip",
       "dockerfile_template": "dockerfiles/moodvoice.Dockerfile",
@@ -193,7 +190,6 @@
     },
     {
       "repo": "zhipianxiaokonglong/Dounai",
-      "ref": "main",
       "kind": "shell",
       "build_steps": [
         ["npm", "install"],

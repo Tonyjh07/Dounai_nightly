@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -177,27 +178,58 @@ def fetch_text(url: str, timeout: int = 30) -> str:
         return response.read().decode("utf-8")
 
 
-def upstream_sha(repo: str, ref: str, token: str | None) -> str:
-    """取上游默认分支最新 commit sha；GitHub Token 仅用于提高限流额度。"""
-    url = f"https://api.github.com/repos/{repo}/commits/{ref}"
+def api_json(url: str, token: str | None, timeout: int = 30) -> object:
+    """调用 GitHub API，Token 仅用于提高限流额度。"""
     headers = {"User-Agent": "dounai-nightly/1", "Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def upstream_sha(repo: str, token: str | None) -> str:
+    """取上游仓库所有分支中提交时间最新的 commit sha。
+
+    分支列表接口不返回提交时间，逐分支取 commit 详情后按 committer 时间排序。
+    时间相同则按 sha 字典序取较大者，保证结果稳定。
+    """
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return json.loads(response.read().decode("utf-8"))["sha"]
+        branches = api_json(
+            f"https://api.github.com/repos/{repo}/branches?per_page=100", token
+        )
     except Exception as error:  # noqa: BLE001
-        die(f"读取 {repo}@{ref} 的最新提交失败：{error}")
+        die(f"读取 {repo} 的分支列表失败：{error}")
+    if not isinstance(branches, list) or not branches:
+        die(f"{repo} 没有可用分支")
+
+    candidates: list[tuple[str, str, str]] = []
+    for branch in branches:
+        name = branch.get("name") if isinstance(branch, dict) else None
+        if not name:
+            continue
+        encoded = urllib.parse.quote(name, safe="")
+        try:
+            detail = api_json(f"https://api.github.com/repos/{repo}/commits/{encoded}", token)
+            when = detail["commit"]["committer"]["date"]
+            sha = detail["sha"]
+        except Exception as error:  # noqa: BLE001
+            die(f"读取 {repo}@{name} 的最新提交失败：{error}")
+        candidates.append((when, sha, name))
+
+    if not candidates:
+        die(f"{repo} 没有可解析提交的分支")
+    when, sha, name = max(candidates)
+    print(f"-- {repo} 取最新分支 {name}（{when}，{sha[:12]}）", flush=True)
+    return sha
 
 
-def checkout(repo: str, ref: str, sha: str, dest: Path, token: str | None) -> None:
+def checkout(repo: str, sha: str, dest: Path, token: str | None) -> None:
     """按精确 sha 浅拉取。上游仓是公开仓，clone/fetch 不注入 token，避免 URL 带凭据。
 
-    不用 ``git clone --depth 1``：它只取默认分支 tip，而部分上游仓默认分支不是
-    清单里的 ref（OmniNexus 默认是 O5-13-2，清单取 main），且 ref 在取 sha 与
-    拉取之间可能前进，两种情况下目标 sha 都不落在浅克隆里。按 sha 直接 fetch
-    则与分支名、竞态无关。
+    不用 ``git clone --depth 1``：它只取默认分支 tip，而目标 sha 可能来自非默认
+    分支，且分支在取 sha 与拉取之间可能前进，两种情况下目标 sha 都不落在浅克隆
+    里。按 sha 直接 fetch 则与分支名、竞态无关。
     """
     clone_url = f"https://github.com/{repo}.git"
     run(["git", "init", str(dest)])
@@ -261,7 +293,7 @@ def build_one(
     stage = work / slug
     if stage.exists():
         shutil.rmtree(stage)
-    checkout(spec["repo"], spec.get("ref", "main"), sha, stage, ctx["token"])
+    checkout(spec["repo"], sha, stage, ctx["token"])
     scrub(stage)
 
     if spec["kind"] == "python":
@@ -426,7 +458,7 @@ def main() -> None:
     changed: list[tuple[dict, str, str]] = []
     for spec in specs:
         module_id = spec["manifest"]["module_id"]
-        sha = upstream_sha(spec["repo"], spec.get("ref", "main"), token)
+        sha = upstream_sha(spec["repo"], token)
         previous = built.get(module_id) or {}
         fp = spec_fingerprint(spec)
         if previous.get("sha") == sha and previous.get("template_fp") == fp:
