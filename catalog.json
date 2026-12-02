@@ -1,10 +1,10 @@
 {
-  "expires": "2026-12-02T06:41:45Z",
-  "generated_at": "2026-12-01T06:41:45Z",
+  "expires": "2026-12-03T13:50:32Z",
+  "generated_at": "2026-12-02T13:50:32Z",
   "modules": [
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-12-02T06:41:45Z",
+      "expires": "2026-12-03T13:50:32Z",
       "min_launcher": "0.4.1",
       "module_id": "dounai/dounai-input",
       "name": "输入接入层 · Dounai Input",
@@ -26,7 +26,7 @@
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-12-02T06:41:45Z",
+      "expires": "2026-12-03T13:50:32Z",
       "module_id": "dounai/dounai-ui",
       "name": "总装与 UI 层 · Dounai",
       "package_seq": 1,
@@ -47,7 +47,7 @@
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-12-02T06:41:45Z",
+      "expires": "2026-12-03T13:50:32Z",
       "min_launcher": "0.4.1",
       "module_id": "dounai/moodvoice",
       "name": "输出表达层 · MoodVoice",
@@ -69,7 +69,7 @@
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-12-02T06:41:45Z",
+      "expires": "2026-12-03T13:50:32Z",
       "min_launcher": "0.4.1",
       "module_id": "dounai/omninexus",
       "name": "LLM 编排核心 · OmniNexus",
@@ -92,13 +92,13 @@
   ],
   "revoked": [],
   "schema_version": 2,
-  "sequence": 8,
+  "sequence": 9,
   "signature": {
     "algo": "Ed25519",
     "key_id": "K4",
-    "signed_at": "2026-12-01T06:46:06Z",
+    "signed_at": "2026-12-02T13:50:37Z",
     "signer_fp": "sha256:c1ba74e21a86c0de0d093c8966c8b43cb59a84483b0ee28e2d720ede8acf5253",
-    "value": "i2fKWplgIIyb+bCRYWGd0NUdWn6byjuZeAm7eEXz7D/mYmGTibGBNYYti5ouLKgrygRgH0rlLYbNPsjug9d0BQ=="
+    "value": "7cfqApGNzPFuRIKANelwqEZfyrUMGJ0DlE9S187wjS5NbkHLKMaxnWXkO39VwBTTamz+9FhrMGB+e+7urTOhDA=="
   },
   "sources": [
     {
