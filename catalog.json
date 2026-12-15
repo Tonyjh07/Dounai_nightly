@@ -1,10 +1,10 @@
 {
-  "expires": "2026-12-15T06:20:43Z",
-  "generated_at": "2026-12-14T06:20:43Z",
+  "expires": "2026-12-16T12:36:50Z",
+  "generated_at": "2026-12-15T12:36:50Z",
   "modules": [
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-12-15T06:20:43Z",
+      "expires": "2026-12-16T12:36:50Z",
       "min_launcher": "0.4.1",
       "module_id": "dounai/dounai-input",
       "name": "输入接入层 · Dounai Input",
@@ -26,28 +26,28 @@
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-12-15T06:20:43Z",
+      "expires": "2026-12-16T12:36:50Z",
       "module_id": "dounai/dounai-ui",
       "name": "总装与 UI 层 · Dounai",
       "package_seq": 1,
       "publisher_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
       "revoked": [],
       "role": "shell",
-      "sha256": "sha256:4781bd4426d12e987672bb590fd75841b8da2bac41aaad579d9b7dd90c43feb8",
+      "sha256": "sha256:abbe806441d1335fdc45171235477416e76132ab847fbd4861ed31b52624c092",
       "signature_required": true,
-      "size": 4029860,
+      "size": 4049138,
       "sources": [
         {
           "source_id": "nightly-gh",
-          "url": "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main/packages/dounai-shell-2026.12.1.zip"
+          "url": "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main/packages/dounai-shell-2026.12.15.zip"
         }
       ],
       "variant": "nightly",
-      "version": "2026.12.1"
+      "version": "2026.12.15"
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-12-15T06:20:43Z",
+      "expires": "2026-12-16T12:36:50Z",
       "min_launcher": "0.4.1",
       "module_id": "dounai/moodvoice",
       "name": "输出表达层 · MoodVoice",
@@ -69,7 +69,7 @@
     },
     {
       "expected_signer_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
-      "expires": "2026-12-15T06:20:43Z",
+      "expires": "2026-12-16T12:36:50Z",
       "min_launcher": "0.4.1",
       "module_id": "dounai/omninexus",
       "name": "LLM 编排核心 · OmniNexus",
@@ -77,28 +77,28 @@
       "publisher_fp": "sha256:554305ebee1ac076368606a2381f1ece9c4c55afce36568decc8566e8c58a60f",
       "revoked": [],
       "role": "llm",
-      "sha256": "sha256:6263dde328f06cefa81170ed886b5cf40e07e349993b5915f8448a20cdfa281b",
+      "sha256": "sha256:0712c9d5fbf131f2fb660be3a11dbe331dcb3db010335709ebf611615cf7363c",
       "signature_required": true,
-      "size": 404164,
+      "size": 410887,
       "sources": [
         {
           "source_id": "nightly-gh",
-          "url": "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main/packages/omninexus-2026.11.30.zip"
+          "url": "https://raw.githubusercontent.com/Tonyjh07/Dounai_nightly/main/packages/omninexus-2026.12.15.zip"
         }
       ],
       "variant": "nightly",
-      "version": "2026.11.30"
+      "version": "2026.12.15"
     }
   ],
   "revoked": [],
   "schema_version": 2,
-  "sequence": 20,
+  "sequence": 21,
   "signature": {
     "algo": "Ed25519",
     "key_id": "K4",
-    "signed_at": "2026-12-14T06:20:46Z",
+    "signed_at": "2026-12-15T12:41:17Z",
     "signer_fp": "sha256:c1ba74e21a86c0de0d093c8966c8b43cb59a84483b0ee28e2d720ede8acf5253",
-    "value": "AmcApcViUQRPD95A3kLWTs/+tSqHw6N1bqQM9Ooo1GQ8lr4bVKWFW6Qu9UXQkXH5El6lxWsIgH5AllZdnhjMBA=="
+    "value": "VYd1nPuy7e7h11Hyd2mkpOa84Nxx0ZIByh34gA3kDlvlUIoDbkZRXY/GinFwGY/9ZKjS/WSn3ODysta6ZZbhCg=="
   },
   "sources": [
     {
