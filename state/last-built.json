@@ -6,8 +6,8 @@
       "template_fp": "8312942eaca2b2fb54260c8175587d06cec581914da0e4f85f945841e8fadc97"
     },
     "dounai/omninexus": {
-      "sha": "321c9d471d9a19d104a9a7c3c3b6abf34243c7ea",
-      "version": "2026.12.15",
+      "sha": "c341ddc7146fbe9d66b27a02640f5b04f68e76fd",
+      "version": "2026.12.16",
       "template_fp": "681ef384100d1eb11cf6a8ee921255a15c6471b2c96086a91a6f5f17525f5ae7"
     },
     "dounai/moodvoice": {
@@ -16,8 +16,8 @@
       "template_fp": "dc719d864add71e4e139c0fa0785e734c35b56f376de9b525804fc6919740fe2"
     },
     "dounai/dounai-ui": {
-      "sha": "88bba327beffe72ef598269c07ba3898cfccf69c",
-      "version": "2026.12.15",
+      "sha": "f9d31efd87d5852553db093772317aa02c857cf4",
+      "version": "2026.12.16",
       "template_fp": "953e44d567ef07445093615197c115fada72e7c1151232fd2908255bf5e90a9b"
     }
   }
