@@ -16,9 +16,14 @@
       "template_fp": "dc719d864add71e4e139c0fa0785e734c35b56f376de9b525804fc6919740fe2"
     },
     "dounai/dounai-ui": {
-      "sha": "f9d31efd87d5852553db093772317aa02c857cf4",
-      "version": "2026.12.16",
+      "sha": "6382915ef8a39ce33abad6bd46dc8ed44f45cb76",
+      "version": "2026.12.18",
       "template_fp": "953e44d567ef07445093615197c115fada72e7c1151232fd2908255bf5e90a9b"
+    },
+    "dounai/dexkit": {
+      "sha": "c1b30b6e6db6552131bfe7d8accc65fefc922f20",
+      "version": "2026.12.17",
+      "template_fp": "8ac9730b90f8f2a27feffd6cf6d36a0f71ff90ad71b845caf935484b468a3cdc"
     }
   }
 }
