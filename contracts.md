@@ -79,7 +79,9 @@ K3 泄露后靠 `expires` 与轮换止损，不靠用户逐次确认。用户一
 
 `manifest.module_id` 直接取自清单，格式 `publisher/name`；`version` 由流水线按当天日期覆盖为 `YYYY.M.D`，`variant` 覆盖为 `nightly`，`files` 与 `signature` 由 `pack` 生成。模板里不写这三个字段，写了也会被覆盖。
 
-容器声明写在 `manifest.container`，形状由启动器 `module-v2.schema.json` 约束。三个 Python 模块声明容器，`dounai-ui` 是 shell 角色，按 schema 不得声明。Dockerfile 模板由 nightly 自持，不从上游仓读取：上游 `MoodVoice` 就没有 Dockerfile，自持模板才能让三个模块一致支持容器引擎。三份模板的内容与现网 p2 包内已验证的 Dockerfile 相同。
+容器声明写在 `manifest.container`，形状由启动器 `module-v2.schema.json` 约束。三个数据面 Python 模块声明容器，`dounai-ui` 是 shell 角色、`dounai/dexkit` 是 auxiliary 角色，两者按 schema 都不得声明。Dockerfile 模板由 nightly 自持，不从上游仓读取：上游 `MoodVoice` 就没有 Dockerfile，自持模板才能让三个模块一致支持容器引擎。三份模板的内容与现网 p2 包内已验证的 Dockerfile 相同。
+
+`dounai/dexkit` 是电脑操作旁路模块，角色 `auxiliary`、展示标签 `tooling`、分类 `optional`。它不进组装层事件流，也不进默认启动链路，由用户按需单独启动；端口由启动器从备用段动态分配，清单里 `ports` 写空数组，启动器注入 `DOUNAI_PORT`。依赖用 `uv_lock`（`build.py` 现场生成），entry 命令 `{venv_python} -m dexkit` 默认选 mock 适配器，真实桌面适配器须用户在 DexKit 侧显式启用。`health` 为 null：auxiliary 在 `roles-v1.json` 里没有健康门禁，可用性由 Dounai 探测 `/v1/health` 判断。
 
 带容器声明的条目在 catalog 里写 `min_launcher=0.4.1`，因为引擎切换与容器启动门禁从启动器 0.4.1 起才有；没有容器声明的条目省略该字段。仅有声明不会自动切引擎，用户仍须显式选 docker。
 

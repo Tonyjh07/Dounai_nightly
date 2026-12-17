@@ -189,6 +189,43 @@
       }
     },
     {
+      "repo": "zhipianxiaokonglong/DexKit",
+      "kind": "python",
+      "zip_name": "dexkit-{version}.zip",
+      "manifest": {
+        "schema_version": 2,
+        "module_id": "dounai/dexkit",
+        "name": "电脑操作模块 · DexKit",
+        "category": "optional",
+        "publisher": { "id": "dounai", "name": "Dounai", "url": "" },
+        "requires": {
+          "launcher": ">=0.4.1",
+          "roles_version": "1.0.0"
+        },
+        "depends_on": [],
+        "role": "auxiliary",
+        "auxiliary_kind": "tooling",
+        "runtime": {
+          "python": ">=3.11,<3.14",
+          "venv": "{instance_venv}",
+          "deps": { "kind": "uv_lock", "path": "uv.lock" }
+        },
+        "entry": {
+          "command": "{venv_python} -m dexkit",
+          "working_dir": "{module_dir}",
+          "env": {},
+          "health": null
+        },
+        "ports": [],
+        "permissions": {
+          "network": [],
+          "filesystem": ["{data_dir}/dexkit", "{module_dir}"],
+          "devices": []
+        },
+        "model_packs": []
+      }
+    },
+    {
       "repo": "zhipianxiaokonglong/Dounai",
       "kind": "shell",
       "build_steps": [
