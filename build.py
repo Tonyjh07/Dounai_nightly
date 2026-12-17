@@ -499,6 +499,9 @@ def main() -> None:
             print(f"目录续签：sequence={doc['sequence']}，expires={ctx['expires_stamp']}；包未变。")
         else:
             print("没有模块更新，catalog 保持不变。")
+        # 续签与无更新两条出口都要清旧包：清理只依赖 catalog 引用集合，
+        # 不依赖本轮是否重打包，否则首次启用时旧包会永远留在仓里。
+        prune_packages(load_json(CATALOG_FILE))
         return
     print(f"待打包 {len(changed)} 个模块，版本 {version}", flush=True)
     if args.dry_run:
