@@ -102,10 +102,21 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add catalog.json packages state/last-built.json
+          git add -A catalog.json packages state/last-built.json
           if (git diff --cached --quiet) {
             Write-Host "没有产物变化，跳过提交。"
             exit 0
           }
-          git commit -m "Nightly build $(Get-Date -Format yyyy-MM-dd)"
-          git push origin main
+          # 上一次是自动提交就修订，保持 main 上只有一条构建提交；
+          # 手工提交后先新建一条，之后才进入修订循环。
+          $lastAuthor = git log -1 --format='%an'
+          $stamp = Get-Date -Format yyyy-MM-dd
+          if ($lastAuthor -eq 'github-actions[bot]') {
+            git commit --amend --no-edit
+            git push --force-with-lease origin main
+            Write-Host "修订上一次自动提交（$stamp）。"
+          } else {
+            git commit -m "Nightly build $stamp"
+            git push origin main
+            Write-Host "新建自动提交（$stamp）。"
+          }

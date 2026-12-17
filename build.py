@@ -368,6 +368,26 @@ def build_one(
     }, ctx)
 
 
+def prune_packages(doc: dict) -> None:
+    """只保留 catalog 当前引用的包，删掉 packages/ 下的旧版本。
+
+    在 catalog 签名并写盘后调用，保留清单以新 catalog 的 sources URL 为准。
+    保留集合为空时拒绝清理，避免 catalog 异常把包全删掉。
+    """
+    keep = set()
+    for entry in doc.get("modules", []):
+        for source in entry.get("sources", []):
+            url = source.get("url", "")
+            if "/packages/" in url:
+                keep.add(url.rsplit("/", 1)[-1])
+    if not keep:
+        die("catalog 没有引用任何包，拒绝清理 packages/")
+    for path in sorted(PACKAGES_DIR.glob("*.zip")):
+        if path.name not in keep:
+            path.unlink()
+            print(f"清理旧包：{path.name}", flush=True)
+
+
 def sign_catalog(doc: dict, ctx: dict) -> None:
     """写未签名 catalog 并调用 sign_catalog；工具内含 source_id 预检与签后自验。"""
     unsigned = ROOT / "catalog.unsigned.json"
@@ -509,6 +529,7 @@ def main() -> None:
 
     state["modules"] = built
     save_json(STATE_FILE, state)
+    prune_packages(doc)
     print(f"完成：catalog sequence={doc['sequence']}，expires={ctx['expires_stamp']}")
 
 

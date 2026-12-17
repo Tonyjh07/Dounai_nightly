@@ -96,9 +96,9 @@ K3 泄露后靠 `expires` 与轮换止损，不靠用户逐次确认。用户一
 3. 与 `state/last-built.json` 的上次 sha 与模板指纹比对，筛出上游有更新或模板有变化的模块。模板指纹覆盖清单模板内容与 Dockerfile 模板内容，改一行模板就会重建。
 4. 无模块更新且目录距到期超过 12 小时时结束；否则续签 catalog，不改包与状态。
 5. checkout 有更新的模块仓，按清单模板写 v2 manifest 并覆盖日期版本号；`python` 类现场生成 `uv.lock`，把 `dockerfile_template` 写成包根 `Dockerfile`，`shell` 类按 `build_steps`（若有）从源码编出单文件 exe，`pack` 用 K3 签名产出 zip。
-6. 把 zip 提交到 `packages/`，更新 `last-built.json` 的对应 sha、版本与模板指纹。
-7. 重签 catalog：`sequence` 加一，`generated_at` 取当前 UTC，`expires` 取 +1 天，逐条重算哈希，用 K4 签名并自验。条目不写空值 `min_version` / `min_launcher`，`package_seq` 显式写 1，续签时沿用旧值。
-8. commit 并 push 本仓产物。
+6. 把 zip 写到 `packages/`，更新 `last-built.json` 的对应 sha、版本与模板指纹。
+7. 重签 catalog：`sequence` 加一，`generated_at` 取当前 UTC，`expires` 取 +1 天，逐条重算哈希，用 K4 签名并自验。条目不写空值 `min_version` / `min_launcher`，`package_seq` 显式写 1，续签时沿用旧值。签名完成后清理 `packages/`，只保留 catalog 当前引用的包；保留集合为空则拒绝清理。
+8. commit 并 push 本仓产物。上一次提交作者是 `github-actions[bot]` 时用 `amend` 修订该提交并 `--force-with-lease` 推送，main 上始终只留一条构建提交；上一次是手工提交时新建一条，下轮起进入修订循环。产物仓不作为源码协作，改写这条提交不影响模块上游。
 
 增量比对以仓库 commit sha 加模板指纹为准，不以包哈希为准。上游改了文件但没改版本号时，日期版本号仍不变，同日不会二次发布；跨日有提交或模板变化则版本号随日期递增，不会撞单调校验。首次引入模板指纹时，旧状态没有该字段，按旧清单模板回填，避免未变化的模块被无谓重打。
 
